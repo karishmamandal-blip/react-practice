@@ -42,6 +42,7 @@
 //   Click star 4 on Inception and star 3 on Dangal :
 //     "Rated movies: 2 of 3" and "Average rating: 3.5"
 
+
 import { useState } from "react";
 
 const movies = [
@@ -50,25 +51,91 @@ const movies = [
   { id: 3, title: "Dangal" },
 ];
 
-function StarRating(props) {
-  // TODO: change the parameter to { maxStars = 5, onRate }
-  // TODO: create rating and hoverRating state
-  // TODO: create the stars array and show the stars with map()
-  return <span>Not done yet</span>;
-}
+function StarRating({ maxStars = 5, onRate }) {
+  // Child component has its own state.
+  const [rating, setRating] = useState(0);
+  const [hoverRating, setHoverRating] = useState(0);
 
-function MovieRatings() {
-  // TODO: create the ratings state here
-
-  // TODO: handleRate(movieId, value)
-
-  // TODO: calculate the count and the average
+  // Create star numbers from 1 to maxStars.
+  const stars = Array.from(
+    { length: maxStars },
+    (_, i) => i + 1
+  );
 
   return (
     <div>
-      {/* TODO: one block per movie with its own StarRating */}
-      <StarRating />
-      {/* TODO: "Rated movies: X of 3" and the average line */}
+      {stars.map((star) => (
+        <span
+          key={star}
+          onMouseEnter={() => setHoverRating(star)}
+          onMouseLeave={() => setHoverRating(0)}
+          onClick={() => {
+            setRating(star);
+            onRate(star);
+          }}
+          style={{
+            cursor: "pointer",
+            fontSize: "24px",
+            color: "gold",
+          }}
+        >
+          {star <= (hoverRating || rating) ? "★" : "☆"}
+        </span>
+      ))}
+
+      <span>
+        {rating === 0
+          ? "Not rated"
+          : `${rating} / ${maxStars}`}
+      </span>
+    </div>
+  );
+}
+
+function MovieRatings() {
+  // Parent component stores ratings of all movies.
+  const [ratings, setRatings] = useState({});
+
+  function handleRate(movieId, value) {
+    setRatings({
+      ...ratings,
+      [movieId]: value,
+    });
+  }
+
+  // Calculate rated movie count and average.
+  const count = Object.keys(ratings).length;
+
+  const average =
+    count === 0
+      ? 0
+      : Object.values(ratings).reduce(
+          (total, value) => total + value,
+          0
+        ) / count;
+
+  return (
+    <div>
+      {movies.map((movie) => (
+        <div key={movie.id}>
+          <h4>{movie.title}</h4>
+
+          <StarRating
+            onRate={(value) =>
+              handleRate(movie.id, value)
+            }
+          />
+        </div>
+      ))}
+
+      <p>
+        Rated movies: {count} of {movies.length}
+      </p>
+
+      <p>
+        Average rating:{" "}
+        {count === 0 ? "No ratings yet" : average.toFixed(1)}
+      </p>
     </div>
   );
 }

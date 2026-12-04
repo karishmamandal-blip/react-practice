@@ -29,32 +29,68 @@
 //   Type 100    : "100°C is 212°F" and "Water would boil"
 //   Type -5     : "-5°C is 23°F" and "Water would freeze"
 
+
 import { useState } from "react";
 
 function CelsiusInput(props) {
-  // TODO: label + controlled input that calls props.onCelsiusChange
-  return <p>Not done yet</p>;
+  return (
+    <div>
+      <label>Celsius:</label>
+      <input
+        type="number"
+        value={props.value}
+        onChange={(event) =>
+          props.onCelsiusChange(event.target.value)
+        }
+      />
+    </div>
+  );
 }
 
 function FahrenheitDisplay(props) {
-  // TODO: "Enter a temperature" OR the converted value
-  return <p>Not done yet</p>;
+  if (props.celsius === "") {
+    return <p>Enter a temperature</p>;
+  }
+
+  const fahrenheit = Number(props.celsius) * 9 / 5 + 32;
+
+  return (
+    <p>
+      {props.celsius}°C is {fahrenheit}°F
+    </p>
+  );
 }
 
 function WaterStatus(props) {
-  // TODO: nothing, boil, freeze or liquid
-  return <p>Not done yet</p>;
+  if (props.celsius === "") {
+    return null;
+  }
+
+  const temperature = Number(props.celsius);
+
+  if (temperature >= 100) {
+    return <p>Water would boil</p>;
+  } else if (temperature <= 0) {
+    return <p>Water would freeze</p>;
+  } else {
+    return <p>Water is liquid</p>;
+  }
 }
 
 function TemperatureConverter() {
-  // TODO: create the celsius state here
+  // State lives in the parent
+  const [celsius, setCelsius] = useState("");
 
   return (
     <div>
-      {/* TODO: render the 3 child components with the right props */}
-      <CelsiusInput />
-      <FahrenheitDisplay />
-      <WaterStatus />
+      <CelsiusInput
+        value={celsius}
+        onCelsiusChange={setCelsius}
+      />
+
+      <FahrenheitDisplay celsius={celsius} />
+
+      <WaterStatus celsius={celsius} />
     </div>
   );
 }

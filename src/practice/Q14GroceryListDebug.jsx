@@ -25,33 +25,64 @@
 //        "2 items left to buy"
 //
 // HINT: What is the default type of a <button> that is inside a <form>?
-
 import { useState } from "react";
 
 function GroceryListDebug() {
   const [item, setItem] = useState("");
   const [items, setItems] = useState([]);
 
+  // FIX 1: Use a separate ID counter so IDs remain unique
+  // even after an item is removed.
+  const [nextId, setNextId] = useState(1);
+
   function handleAdd(event) {
-    if (item === "") {
+    // FIX 2: Prevent form submission from reloading the page.
+    event.preventDefault();
+
+    // FIX 3: Trim spaces before checking or saving the item.
+    const trimmedItem = item.trim();
+
+    // FIX 4: Do not add empty or whitespace-only text.
+    if (trimmedItem === "") {
       return;
     }
-    setItems([...items, { id: items.length + 1, name: item, bought: false }]);
+
+    setItems([
+      ...items,
+      { id: nextId, name: trimmedItem, bought: false },
+    ]);
+
+    // FIX 5: Increment ID independently of the array length.
+    setNextId(nextId + 1);
+
+    // FIX 6: Clear the input after successfully adding an item.
+    setItem("");
   }
 
   function toggleBought(id) {
     setItems(
-      items.map((it) => (it.id === id ? { ...it, bought: !it.bought } : it))
+      items.map((it) =>
+        it.id === id ? { ...it, bought: !it.bought } : it
+      )
     );
   }
 
   function removeItem(id) {
-    setItems(items.filter((it) => it.id === id));
+    // FIX 7: Use !== to remove only the selected item.
+    setItems(items.filter((it) => it.id !== id));
   }
+
+  // FIX 8: Count only items that have not been bought.
+  const itemsLeft = items.filter((it) => !it.bought).length;
 
   return (
     <form onSubmit={handleAdd}>
-      <input value={item} placeholder="Add an item" />
+      <input
+        value={item}
+        onChange={(event) => setItem(event.target.value)}
+        placeholder="Add an item"
+      />
+
       <button type="submit">Add</button>
 
       <ul>
@@ -59,16 +90,24 @@ function GroceryListDebug() {
           <li key={it.id}>
             <span
               onClick={() => toggleBought(it.id)}
-              style={it.bought ? { textDecoration: "line-through" } : {}}
+              style={
+                it.bought ? { textDecoration: "line-through" } : {}
+              }
             >
               {it.name}
             </span>
-            <button onClick={() => removeItem(it.id)}>Remove</button>
+
+            <button
+              type="button"
+              onClick={() => removeItem(it.id)}
+            >
+              Remove
+            </button>
           </li>
         ))}
       </ul>
 
-      <p>{items.length} items left to buy</p>
+      <p>{itemsLeft} items left to buy</p>
     </form>
   );
 }

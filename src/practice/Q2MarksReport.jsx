@@ -27,6 +27,7 @@
 //   No student passed
 //   Passed: 0 / Total: 5
 
+
 const students = [
   { id: 1, name: "Asha", marks: 78 },
   { id: 2, name: "Ravi", marks: 92 },
@@ -35,13 +36,30 @@ const students = [
   { id: 5, name: "Imran", marks: 64 },
 ];
 
-function MarksReport(props) {
-  // TODO: create passedStudents with filter()
+function MarksReport({ passMark }) {
+  const passedStudents = students.filter(
+    (student) => student.marks >= passMark
+  );
 
   return (
     <div>
-      {/* TODO: heading, list OR "No student passed", and the count line */}
-      <p>Not done yet</p>
+      <h3>Pass mark: {passMark}</h3>
+
+      {passedStudents.length > 0 ? (
+        <ul>
+          {passedStudents.map((student) => (
+            <li key={student.id}>
+              {student.name}: {student.marks}
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <p>No student passed</p>
+      )}
+
+      <p>
+        Passed: {passedStudents.length} / Total: {students.length}
+      </p>
     </div>
   );
 }
@@ -49,8 +67,8 @@ function MarksReport(props) {
 function ReportPage() {
   return (
     <div>
-      {/* TODO: show MarksReport with passMark 35 and with passMark 95 */}
-      <MarksReport />
+      <MarksReport passMark={35} />
+      <MarksReport passMark={95} />
     </div>
   );
 }

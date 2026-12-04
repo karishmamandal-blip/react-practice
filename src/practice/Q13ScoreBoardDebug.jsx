@@ -25,6 +25,7 @@
 //   * Does React re-render if you give it the SAME array back?
 //   * The history can contain the same text twice ("+5", "+5"). What can be the key?
 
+
 import { useState } from "react";
 
 function ScoreBoardDebug() {
@@ -32,38 +33,52 @@ function ScoreBoardDebug() {
   const [history, setHistory] = useState([]);
 
   function addPoints(points) {
-    setScore(score + points);
-    history.push("+" + points);
-    setHistory(history);
+    // FIX 1: Use updater function to safely update score.
+    setScore((prevScore) => prevScore + points);
+
+    // FIX 2: Do not mutate the original history array.
+    // Create a new array so React detects the state change.
+    setHistory((prevHistory) => [...prevHistory, "+" + points]);
   }
 
   function addOnePoint() {
-    setScore(score + 1);
+    // FIX 3: Use updater function because addOnePoint()
+    // is called three times in the same event.
+    setScore((prevScore) => prevScore + 1);
   }
 
   function addBonus() {
     addOnePoint();
     addOnePoint();
     addOnePoint();
-    setHistory([...history, "+3 (bonus)"]);
+
+    // FIX 4: Use updater function to add bonus history safely.
+    setHistory((prevHistory) => [...prevHistory, "+3 (bonus)"]);
   }
 
   function reset() {
     setScore(0);
+
+    // FIX 5: Reset must also clear the history.
+    setHistory([]);
   }
 
   return (
     <div>
       <h3>Score: {score}</h3>
-      <button onClick={addPoints}>+5</button>
+
+      {/* FIX 6: Pass 5 instead of the click event.
+          Also use a unique key for each history entry below. */}
+      <button onClick={() => addPoints(5)}>+5</button>
+
       <button onClick={addBonus}>Bonus +3</button>
       <button onClick={reset}>Reset</button>
 
-      {score > 20 && <p>High score!</p>}
+      {score >= 20 && <p>High score!</p>}
 
       <ul>
-        {history.map((entry) => (
-          <li>{entry}</li>
+        {history.map((entry, index) => (
+          <li key={index}>{entry}</li>
         ))}
       </ul>
     </div>

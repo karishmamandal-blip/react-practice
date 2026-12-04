@@ -38,22 +38,128 @@
 //   Tick "Buy milk"            : it gets a line through it, "1 task left"
 //   Click "Clear completed"    : "Buy milk" disappears
 
+
 import { useState } from "react";
 
 function TodoApp() {
-  // TODO: create the 4 state variables here
+  // 1. Four state variables
+  const [tasks, setTasks] = useState([]);
+  const [text, setText] = useState("");
+  const [error, setError] = useState("");
+  const [nextId, setNextId] = useState(1);
 
-  // TODO: write handleSubmit, toggleTask(id), deleteTask(id), clearCompleted()
+  // 2. Handle form submission
+  function handleSubmit(event) {
+    event.preventDefault();
+
+    const trimmedText = text.trim();
+
+    if (trimmedText === "") {
+      setError("Task cannot be empty");
+      return;
+    }
+
+    setTasks([
+      ...tasks,
+      {
+        id: nextId,
+        title: trimmedText,
+        done: false
+      }
+    ]);
+
+    setNextId(nextId + 1);
+    setText("");
+    setError("");
+  }
+
+  // 3. Toggle task completion
+  function toggleTask(id) {
+    setTasks(
+      tasks.map((task) =>
+        task.id === id
+          ? { ...task, done: !task.done }
+          : task
+      )
+    );
+  }
+
+  // 4. Delete a task
+  function deleteTask(id) {
+    setTasks(tasks.filter((task) => task.id !== id));
+  }
+
+  // 5. Clear completed tasks
+  function clearCompleted() {
+    setTasks(tasks.filter((task) => !task.done));
+  }
+
+  // 6. Count unfinished tasks
+  const tasksLeft = tasks.filter((task) => !task.done).length;
+
+  // 7. Check if any task is completed
+  const hasCompleted = tasks.some((task) => task.done);
 
   return (
     <div>
-      <form>
-        <input placeholder="Add a task" />
+      <form onSubmit={handleSubmit}>
+        <input
+          placeholder="Add a task"
+          value={text}
+          onChange={(event) => setText(event.target.value)}
+        />
+
         <button type="submit">Add</button>
       </form>
-      {/* TODO: error message */}
-      {/* TODO: "No tasks yet" OR the list of tasks */}
-      {/* TODO: "X tasks left" and the "Clear completed" button */}
+
+      {/* Error message */}
+      {error !== "" && (
+        <p className="error">{error}</p>
+      )}
+
+      {/* Show tasks or empty message */}
+      {tasks.length === 0 ? (
+        <p>No tasks yet</p>
+      ) : (
+        <ul>
+          {tasks.map((task) => (
+            <li key={task.id}>
+              <input
+                type="checkbox"
+                checked={task.done}
+                onChange={() => toggleTask(task.id)}
+              />
+
+              <span
+                style={{
+                  textDecoration: task.done
+                    ? "line-through"
+                    : "none"
+                }}
+              >
+                {task.title}
+              </span>
+
+              <button onClick={() => deleteTask(task.id)}>
+                Delete
+              </button>
+            </li>
+          ))}
+        </ul>
+      )}
+
+      {/* Tasks left */}
+      <p>
+        {tasksLeft} {tasksLeft === 1 ? "task" : "tasks"} left
+      </p>
+
+      {/* Clear completed */}
+      <button
+        onClick={clearCompleted}
+        disabled={!hasCompleted}
+      >
+        Clear completed
+      </button>
     </div>
   );
 }

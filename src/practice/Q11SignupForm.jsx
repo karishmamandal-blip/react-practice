@@ -43,22 +43,141 @@
 import { useState } from "react";
 
 function SignupForm() {
-  // TODO: create formData, errors and submittedName state here
+  // 1. State variables
+  const [formData, setFormData] = useState({
+    name: "",
+    email: "",
+    password: "",
+    confirmPassword: ""
+  });
 
-  // TODO: handleChange(event)
+  const [errors, setErrors] = useState({});
+  const [submittedName, setSubmittedName] = useState("");
 
-  // TODO: validate()
+  // 2. One shared change handler
+  function handleChange(event) {
+    setFormData({
+      ...formData,
+      [event.target.name]: event.target.value
+    });
+  }
 
-  // TODO: handleSubmit(event)
+  // 3. Validation function
+  function validate() {
+    const newErrors = {};
+
+    if (formData.name.trim().length < 3) {
+      newErrors.name = "Name must be at least 3 characters";
+    }
+
+    if (
+      !formData.email.includes("@") ||
+      !formData.email.includes(".")
+    ) {
+      newErrors.email = "Enter a valid email";
+    }
+
+    if (formData.password.length < 6) {
+      newErrors.password = "Password must be at least 6 characters";
+    }
+
+    if (formData.confirmPassword !== formData.password) {
+      newErrors.confirmPassword = "Passwords do not match";
+    }
+
+    return newErrors;
+  }
+
+  // 4. Handle form submission
+  function handleSubmit(event) {
+    event.preventDefault();
+
+    const newErrors = validate();
+
+    if (Object.keys(newErrors).length > 0) {
+      setErrors(newErrors);
+      setSubmittedName("");
+      return;
+    }
+
+    setSubmittedName(formData.name.trim());
+
+    setFormData({
+      name: "",
+      email: "",
+      password: "",
+      confirmPassword: ""
+    });
+
+    setErrors({});
+  }
+
+  // 5. Check if any field is empty
+  const isFormEmpty =
+    formData.name === "" ||
+    formData.email === "" ||
+    formData.password === "" ||
+    formData.confirmPassword === "";
 
   return (
-    <form>
-      <input placeholder="Name" />
-      <input placeholder="Email" />
-      <input type="password" placeholder="Password" />
-      <input type="password" placeholder="Confirm password" />
-      <button type="submit">Sign up</button>
-      {/* TODO: error messages under each input, welcome message */}
+    <form onSubmit={handleSubmit}>
+      {/* Name */}
+      <input
+        name="name"
+        placeholder="Name"
+        value={formData.name}
+        onChange={handleChange}
+      />
+      {errors.name && (
+        <p className="error">{errors.name}</p>
+      )}
+
+      {/* Email */}
+      <input
+        name="email"
+        placeholder="Email"
+        value={formData.email}
+        onChange={handleChange}
+      />
+      {errors.email && (
+        <p className="error">{errors.email}</p>
+      )}
+
+      {/* Password */}
+      <input
+        name="password"
+        type="password"
+        placeholder="Password"
+        value={formData.password}
+        onChange={handleChange}
+      />
+      {errors.password && (
+        <p className="error">{errors.password}</p>
+      )}
+
+      {/* Confirm Password */}
+      <input
+        name="confirmPassword"
+        type="password"
+        placeholder="Confirm password"
+        value={formData.confirmPassword}
+        onChange={handleChange}
+      />
+      {errors.confirmPassword && (
+        <p className="error">{errors.confirmPassword}</p>
+      )}
+
+      {/* Submit button */}
+      <button type="submit" disabled={isFormEmpty}>
+        Sign up
+      </button>
+
+      {/* Welcome message */}
+      {submittedName !== "" && (
+        <p>
+          Welcome, {submittedName}! Your account is created.
+        </p>
+      )}
     </form>
   );
 }

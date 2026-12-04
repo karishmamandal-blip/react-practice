@@ -20,6 +20,7 @@
 //   Start: "Home" button is active, shows "Home" and "Welcome to the home page."
 //   Click "Settings": "Settings" button is active, shows "Settings" and its content.
 
+
 import { useState } from "react";
 
 const tabs = [
@@ -29,17 +30,30 @@ const tabs = [
 ];
 
 function Tabs() {
-  // TODO: create the activeTab state here
+  // 1. Create state
+  const [activeTab, setActiveTab] = useState("home");
 
-  // TODO: find the active tab object
-  // const currentTab = ...
+  // 2. Find the active tab
+  const currentTab = tabs.find((tab) => tab.id === activeTab);
 
   return (
     <div>
       <div>
-        {/* TODO: one button per tab with map() */}
+        {/* 3. Create buttons using map() */}
+        {tabs.map((tab) => (
+          <button
+            key={tab.id}
+            className={activeTab === tab.id ? "tab active" : "tab"}
+            onClick={() => setActiveTab(tab.id)}
+          >
+            {tab.label}
+          </button>
+        ))}
       </div>
-      {/* TODO: show the label and content of the active tab */}
+
+      {/* 4. Show active tab content */}
+      <h3>{currentTab.label}</h3>
+      <p>{currentTab.content}</p>
     </div>
   );
 }

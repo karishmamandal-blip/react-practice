@@ -38,6 +38,7 @@
 //   Add "Keychain" once to an empty cart : "Total: ₹50", "Add ₹450 more for free delivery"
 //   Click "-" on a row with qty 1 : the row disappears
 
+
 import { useState } from "react";
 
 const products = [
@@ -48,27 +49,130 @@ const products = [
 ];
 
 function ProductItem(props) {
-  // TODO
-  return <p>Not done yet</p>;
+  return (
+    <div>
+      <p>
+        {props.product.name} - ₹{props.product.price}
+      </p>
+
+      <button onClick={props.onAdd}>
+        Add to cart
+      </button>
+    </div>
+  );
 }
 
 function CartItem(props) {
-  // TODO
-  return <li>Not done yet</li>;
+  return (
+    <li>
+      {props.item.name} x {props.item.qty} = ₹
+      {props.item.price * props.item.qty}
+
+      <button onClick={props.onIncrease}>+</button>
+
+      <button onClick={props.onDecrease}>-</button>
+    </li>
+  );
 }
 
 function ShoppingCart() {
-  // TODO: create the cart state here
+  // 1. Cart state
+  const [cart, setCart] = useState([]);
 
-  // TODO: addToCart, increaseQty, decreaseQty
+  // 2. Add product to cart
+  function addToCart(product) {
+    const existingItem = cart.find(
+      (item) => item.id === product.id
+    );
 
-  // TODO: calculate total
+    if (existingItem) {
+      setCart(
+        cart.map((item) =>
+          item.id === product.id
+            ? { ...item, qty: item.qty + 1 }
+            : item
+        )
+      );
+    } else {
+      setCart([
+        ...cart,
+        { ...product, qty: 1 }
+      ]);
+    }
+  }
+
+  // 3. Increase quantity
+  function increaseQty(id) {
+    setCart(
+      cart.map((item) =>
+        item.id === id
+          ? { ...item, qty: item.qty + 1 }
+          : item
+      )
+    );
+  }
+
+  // 4. Decrease quantity
+  function decreaseQty(id) {
+    setCart(
+      cart
+        .map((item) =>
+          item.id === id
+            ? { ...item, qty: item.qty - 1 }
+            : item
+        )
+        .filter((item) => item.qty > 0)
+    );
+  }
+
+  // 5. Calculate total
+  const total = cart.reduce(
+    (sum, item) => sum + item.price * item.qty,
+    0
+  );
 
   return (
     <div>
-      {/* TODO: products */}
+      {/* Products */}
+      <h3>Products</h3>
+
+      {products.map((product) => (
+        <ProductItem
+          key={product.id}
+          product={product}
+          onAdd={() => addToCart(product)}
+        />
+      ))}
+
+      {/* Cart */}
       <h3>Cart</h3>
-      {/* TODO: empty message OR cart items, total, delivery message */}
+
+      {cart.length === 0 ? (
+        <p>Your cart is empty</p>
+      ) : (
+        <ul>
+          {cart.map((item) => (
+            <CartItem
+              key={item.id}
+              item={item}
+              onIncrease={() => increaseQty(item.id)}
+              onDecrease={() => decreaseQty(item.id)}
+            />
+          ))}
+        </ul>
+      )}
+
+      {/* Total */}
+      <p>Total: ₹{total}</p>
+
+      {/* Delivery message */}
+      {total >= 500 && <p>Free delivery!</p>}
+
+      {total > 0 && total < 500 && (
+        <p>
+          Add ₹{500 - total} more for free delivery
+        </p>
+      )}
     </div>
   );
 }

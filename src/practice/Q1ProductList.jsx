@@ -24,6 +24,7 @@
 //   Eraser        Out of stock
 //   Water Bottle  Price: ₹250
 
+
 const products = [
   { id: 1, name: "Notebook", price: 60, inStock: true },
   { id: 2, name: "Pen", price: 10, inStock: false },
@@ -32,20 +33,37 @@ const products = [
   { id: 5, name: "Water Bottle", price: 250, inStock: true },
 ];
 
-function ProductCard(props) {
-  // TODO: show the name, then the price OR the "Out of stock" badge
-  return <div>Not done yet</div>;
+function ProductCard({ name, price, inStock }) {
+  return (
+    <div>
+      <h3>{name}</h3>
+
+      {inStock ? (
+        <p>Price: ₹{price}</p>
+      ) : (
+        <span className="badge-out">Out of stock</span>
+      )}
+    </div>
+  );
 }
 
 function ProductList() {
-  // TODO: calculate how many products are in stock using filter()
-  // const availableCount = ...
+  const availableCount = products.filter(
+    (product) => product.inStock
+  ).length;
 
   return (
     <div>
-      {/* TODO: show "3 of 5 products available" here */}
-      {/* TODO: render one ProductCard for each product with map() */}
-      <ProductCard />
+      <p>{availableCount} of {products.length} products available</p>
+
+      {products.map((product) => (
+        <ProductCard
+          key={product.id}
+          name={product.name}
+          price={product.price}
+          inStock={product.inStock}
+        />
+      ))}
     </div>
   );
 }

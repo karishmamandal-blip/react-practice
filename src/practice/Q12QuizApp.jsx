@@ -37,6 +37,7 @@
 //   Answer all 3 correctly        : "You scored 3 out of 3", "Perfect score!"
 //   Answer only the 1st correctly : "You scored 1 out of 3", "Good effort!"
 
+
 import { useState } from "react";
 
 const questions = [
@@ -61,16 +62,88 @@ const questions = [
 ];
 
 function QuizApp() {
-  // TODO: create the 4 state variables here
+  // 1. Four state variables
+  const [currentIndex, setCurrentIndex] = useState(0);
+  const [selectedOption, setSelectedOption] = useState(null);
+  const [score, setScore] = useState(0);
+  const [isFinished, setIsFinished] = useState(false);
 
-  // TODO: handleNext() and handleRestart()
+  // 2. Handle Next / Finish
+  function handleNext() {
+    if (selectedOption === questions[currentIndex].answer) {
+      setScore(score + 1);
+    }
+
+    if (currentIndex === questions.length - 1) {
+      setIsFinished(true);
+    } else {
+      setCurrentIndex(currentIndex + 1);
+      setSelectedOption(null);
+    }
+  }
+
+  // 3. Restart quiz
+  function handleRestart() {
+    setCurrentIndex(0);
+    setSelectedOption(null);
+    setScore(0);
+    setIsFinished(false);
+  }
 
   return (
     <div>
-      {/* TODO: question screen OR result screen */}
-      <p>Not done yet</p>
+      {!isFinished ? (
+        <>
+          {/* Question number */}
+          <p>
+            Question {currentIndex + 1} of {questions.length}
+          </p>
+
+          {/* Question */}
+          <h3>{questions[currentIndex].question}</h3>
+
+          {/* Options */}
+          {questions[currentIndex].options.map((option) => (
+            <button
+              key={option}
+              className={selectedOption === option ? "selected" : ""}
+              onClick={() => setSelectedOption(option)}
+            >
+              {option}
+            </button>
+          ))}
+
+          {/* Next / Finish */}
+          <button
+            onClick={handleNext}
+            disabled={selectedOption === null}
+          >
+            {currentIndex === questions.length - 1 ? "Finish" : "Next"}
+          </button>
+        </>
+      ) : (
+        <>
+          {/* Result screen */}
+          <h3>
+            You scored {score} out of {questions.length}
+          </h3>
+
+          <p>
+            {score === questions.length
+              ? "Perfect score!"
+              : score === 0
+              ? "Keep practising!"
+              : "Good effort!"}
+          </p>
+
+          <button onClick={handleRestart}>
+            Restart
+          </button>
+        </>
+      )}
     </div>
   );
 }
 
 export default QuizApp;
+

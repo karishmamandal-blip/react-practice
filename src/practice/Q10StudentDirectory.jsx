@@ -35,6 +35,7 @@
 //   Search "  ar  "            : Karan and Arjun
 //   Search "zzz"               : "No students match your filters", "Showing 0 of 8 students"
 
+
 import { useState } from "react";
 
 const students = [
@@ -49,15 +50,92 @@ const students = [
 ];
 
 function StudentDirectory() {
-  // TODO: create search, branch and sortOrder state here
+  // 1. State variables
+  const [search, setSearch] = useState("");
+  const [branch, setBranch] = useState("All");
+  const [sortOrder, setSortOrder] = useState("none");
 
-  // TODO: calculate visibleStudents (filter by name, filter by branch, sort a copy)
+  // 2. Filter by name
+  let visibleStudents = students.filter((student) =>
+    student.name.toLowerCase().includes(search.trim().toLowerCase())
+  );
+
+  // 3. Filter by branch
+  if (branch !== "All") {
+    visibleStudents = visibleStudents.filter(
+      (student) => student.branch === branch
+    );
+  }
+
+  // 4. Sort by marks
+  if (sortOrder === "high") {
+    visibleStudents = [...visibleStudents].sort(
+      (a, b) => b.marks - a.marks
+    );
+  } else if (sortOrder === "low") {
+    visibleStudents = [...visibleStudents].sort(
+      (a, b) => a.marks - b.marks
+    );
+  }
 
   return (
     <div>
-      {/* TODO: search input, branch select, sort select, Reset button */}
-      {/* TODO: "Showing X of 8 students" */}
-      {/* TODO: list OR "No students match your filters" */}
+      {/* Search input */}
+      <input
+        placeholder="Search by name"
+        value={search}
+        onChange={(event) => setSearch(event.target.value)}
+      />
+
+      {/* Branch dropdown */}
+      <select
+        value={branch}
+        onChange={(event) => setBranch(event.target.value)}
+      >
+        <option value="All">All</option>
+        <option value="CSE">CSE</option>
+        <option value="ECE">ECE</option>
+        <option value="ME">ME</option>
+      </select>
+
+      {/* Sort dropdown */}
+      <select
+        value={sortOrder}
+        onChange={(event) => setSortOrder(event.target.value)}
+      >
+        <option value="none">No sorting</option>
+        <option value="high">Marks: high to low</option>
+        <option value="low">Marks: low to high</option>
+      </select>
+
+      {/* Reset filters */}
+      <button
+        onClick={() => {
+          setSearch("");
+          setBranch("All");
+          setSortOrder("none");
+        }}
+      >
+        Reset filters
+      </button>
+
+      {/* Student count */}
+      <p>
+        Showing {visibleStudents.length} of {students.length} students
+      </p>
+
+      {/* Student list */}
+      {visibleStudents.length === 0 ? (
+        <p>No students match your filters</p>
+      ) : (
+        <ul>
+          {visibleStudents.map((student) => (
+            <li key={student.id}>
+              {student.name} ({student.branch}) - {student.marks}
+            </li>
+          ))}
+        </ul>
+      )}
     </div>
   );
 }

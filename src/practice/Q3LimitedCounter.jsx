@@ -23,22 +23,56 @@
 //   Start: Count: 0  ("-1" and "Reset" are disabled)
 //   Click "+5", "+5": Count: 10, "Maximum reached" shows, "+1" and "+5" are disabled
 
+
 import { useState } from "react";
 
 const MIN = 0;
 const MAX = 10;
 
 function LimitedCounter() {
-  // TODO: create the count state here
+  const [count, setCount] = useState(MIN);
 
-  // TODO: write the click handler functions here
+  // Click handler functions
+  function decrease() {
+    setCount(count - 1);
+  }
+
+  function increase() {
+    setCount(count + 1);
+  }
+
+  function increaseByFive() {
+    setCount(Math.min(count + 5, MAX));
+  }
+
+  function reset() {
+    setCount(MIN);
+  }
 
   return (
     <div>
-      <p>Count: ?</p>
-      {/* TODO: the 4 buttons and the "Maximum reached" message */}
+      <p>Count: {count}</p>
+
+      <button onClick={decrease} disabled={count === MIN}>
+        -1
+      </button>
+
+      <button onClick={increase} disabled={count === MAX}>
+        +1
+      </button>
+
+      <button onClick={increaseByFive} disabled={count === MAX}>
+        +5
+      </button>
+
+      <button onClick={reset} disabled={count === MIN}>
+        Reset
+      </button>
+
+      {count === MAX && <p>Maximum reached</p>}
     </div>
   );
 }
 
 export default LimitedCounter;
+

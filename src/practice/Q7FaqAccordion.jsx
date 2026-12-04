@@ -25,6 +25,7 @@
 //   Click "What are props? +": JSX answer closes, props answer opens
 //   Click "What are props? -": props answer closes, nothing is open
 
+
 import { useState } from "react";
 
 const faqs = [
@@ -35,19 +36,45 @@ const faqs = [
 ];
 
 function FaqItem(props) {
-  // TODO: button with question and sign, answer only when open
-  return <p>Not done yet</p>;
+  return (
+    <div>
+      <button onClick={props.onToggle}>
+        {props.faq.question} {props.isOpen ? "-" : "+"}
+      </button>
+
+      {props.isOpen && <p>{props.faq.answer}</p>}
+    </div>
+  );
 }
 
 function FaqAccordion() {
-  // TODO: create the openId state here
+  const [openId, setOpenId] = useState(null);
 
-  // TODO: write handleToggle(id) here
+  function handleToggle(id) {
+    if (openId === id) {
+      setOpenId(null);
+    } else {
+      setOpenId(id);
+    }
+  }
 
   return (
     <div>
-      {/* TODO: "Close all" button */}
-      {/* TODO: one FaqItem per faq with map() */}
+      <button
+        onClick={() => setOpenId(null)}
+        disabled={openId === null}
+      >
+        Close all
+      </button>
+
+      {faqs.map((faq) => (
+        <FaqItem
+          key={faq.id}
+          faq={faq}
+          isOpen={openId === faq.id}
+          onToggle={() => handleToggle(faq.id)}
+        />
+      ))}
     </div>
   );
 }

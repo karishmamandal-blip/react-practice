@@ -23,19 +23,53 @@
 //   After typing 42 characters: "42 / 50", "Only 8 characters left"
 //   At 50 characters: typing more does nothing
 
+
 import { useState } from "react";
 
 const MAX_LENGTH = 50;
 
 function BioCounter() {
-  // TODO: create the bio state here
+  // 1. Create bio state
+  const [bio, setBio] = useState("");
 
-  // TODO: write handleChange here
+  // 2. Handle textarea changes
+  function handleChange(event) {
+    const newBio = event.target.value;
+
+    if (newBio.length <= MAX_LENGTH) {
+      setBio(newBio);
+    }
+  }
+
+  // 3. Calculate remaining characters
+  const left = MAX_LENGTH - bio.length;
 
   return (
     <div>
-      <textarea placeholder="Write something about yourself" />
-      {/* TODO: counter line, extra message and Clear button */}
+      <textarea
+        placeholder="Write something about yourself"
+        value={bio}
+        onChange={handleChange}
+      />
+
+      <p>{bio.length} / {MAX_LENGTH}</p>
+
+      {/* 4. Conditional messages */}
+      {bio.length === 0 ? (
+        <p>Start typing your bio</p>
+      ) : left <= 10 ? (
+        <p className="warning">
+          Only {left} characters left
+        </p>
+      ) : null}
+
+      {/* 5. Clear button */}
+      <button
+        onClick={() => setBio("")}
+        disabled={bio.length === 0}
+      >
+        Clear
+      </button>
     </div>
   );
 }
